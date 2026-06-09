@@ -295,6 +295,12 @@ body.dark .day.gray { background: #1e293b; }
   .exam-subject-card { padding: 14px; }
 }
 </style>
+<script>
+// 注册 Service Worker（离线缓存）
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
 </head>
 <body>
 
