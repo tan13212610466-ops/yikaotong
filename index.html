@@ -3482,7 +3482,7 @@ let loginMode = 'login'; // 'login' | 'register'
 
 function checkLogin() {
   // ===== LOGIN BYPASS (disable before deployment) =====
-  const LOGIN_ENABLED = false;
+  const LOGIN_ENABLED = true;
   if (!LOGIN_ENABLED) {
     document.getElementById('loginOverlay').style.display = 'none';
     LS.setUser('default');
