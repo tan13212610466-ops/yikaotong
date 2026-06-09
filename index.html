@@ -305,7 +305,7 @@ if ('serviceWorker' in navigator) {
 <body>
 
 <!-- ====== LOGIN OVERLAY ====== -->
-<div id="loginOverlay" style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
+<div id="loginOverlay" style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);">
   <div style="background:#fff;border-radius:20px;padding:28px 24px;width:320px;text-align:center;max-height:90vh;overflow-y:auto;">
     <div style="font-size:36px;margin-bottom:4px;">🎵</div>
     <div style="font-size:20px;font-weight:700;margin-bottom:12px;">艺考通</div>
@@ -1567,11 +1567,9 @@ let bankFromPage = ''; // 考题浏览返回来源
 
 const hubSubjects = [
   { key: 'YL', name: '乐理', icon: '🎼', desc: '音程/和弦/调式/节奏', count: QUESTION_BANK.YL.length },
-  { key: 'TX', name: '听写（练耳）', icon: '👂', desc: '旋律听记/音程听写/节奏模打', count: QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length },
+  { key: 'TX', name: '听写（练耳）', icon: '👂', desc: '旋律/音程/节奏/和弦听辨', count: QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length + QUESTION_BANK.HXTB.length + QUESTION_BANK.XLTX.length },
   { key: 'SC', name: '视唱', icon: '🎤', desc: '音准/节奏/完整性', count: QUESTION_BANK.SC.length },
   { key: 'DHG', name: '器乐（单簧管）', icon: '🎷', desc: '音准/节奏/技巧/表现力', count: QUESTION_BANK.DHG.length },
-  { key: 'HXTB', name: '和弦听辨', icon: '🎹', desc: '三和弦/七和弦听辨', count: QUESTION_BANK.HXTB.length },
-  { key: 'XLTX', name: '旋律听写', icon: '🎵', desc: '旋律识别与听记', count: QUESTION_BANK.XLTX.length },
 ];
 
 function showSubjectDetail(key) {
@@ -1768,7 +1766,9 @@ function renderAnalytics() {
   const subColors = {YL:'#2563eb',TX:'#10b981',SC:'#f59e0b',DHG:'#ef4444'};
 
   const subStats = subKeys.map(key => {
-    const total = QUESTION_BANK[key].length;
+    const total = key === 'TX'
+      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length + QUESTION_BANK.HXTB.length + QUESTION_BANK.XLTX.length
+      : QUESTION_BANK[key].length;
     const done = doneAll.filter(d => d.subject === key).length;
     const pct = total > 0 ? Math.round(done / total * 100) : 0;
     const subRecords = records.filter(r => r.subject === key);
@@ -1842,7 +1842,9 @@ function showAnalyticsDetail() {
 
   let html = '<h3>📊 学情详情</h3>';
   subKeys.forEach(key => {
-    const total = QUESTION_BANK[key].length;
+    const total = key === 'TX'
+      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length + QUESTION_BANK.HXTB.length + QUESTION_BANK.XLTX.length
+      : QUESTION_BANK[key].length;
     const done = doneAll.filter(d => d.subject === key).length;
     const subRecords = records.filter(r => r.subject === key);
     const correct = subRecords.reduce((s,r) => s + (r.correct||0), 0);
@@ -1875,7 +1877,7 @@ function renderSubjectBlocks() {
   let html = '';
   subKeys.forEach(key => {
     const total = key === 'TX' 
-      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length 
+      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length + QUESTION_BANK.HXTB.length + QUESTION_BANK.XLTX.length 
       : QUESTION_BANK[key].length;
     html += `<div class="card" id="sub-${key}" style="margin-bottom:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -1948,7 +1950,7 @@ function startSubjectPractice(subject) {
   currentSubject = subject;
   let pool;
   if (subject === 'TX') {
-    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX];
+    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX, ...QUESTION_BANK.HXTB, ...QUESTION_BANK.XLTX];
   } else {
     pool = [...QUESTION_BANK[subject]];
   }
@@ -2020,7 +2022,7 @@ function startPractice(subjectKey) {
   currentSubject = subjectKey;
   let pool;
   if (subjectKey === 'TX') {
-    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX];
+    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX, ...QUESTION_BANK.HXTB, ...QUESTION_BANK.XLTX];
   } else {
     pool = [...(QUESTION_BANK[subjectKey] || [])];
   }
@@ -2049,7 +2051,7 @@ function startPaperMode(subjectKey) {
   currentSubject = subjectKey;
   let pool;
   if (subjectKey === 'TX') {
-    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX];
+    pool = [...QUESTION_BANK.TX, ...QUESTION_BANK.JZMD, ...QUESTION_BANK.YCTX, ...QUESTION_BANK.HXTB, ...QUESTION_BANK.XLTX];
   } else {
     pool = [...(QUESTION_BANK[subjectKey] || [])];
   }
@@ -2071,6 +2073,16 @@ function navigateToPage(name) {
   const target = document.getElementById('page-' + name);
   if (target) target.classList.add('active');
   window.scrollTo(0, 0);
+
+  // Safety: ensure practice buttons are visible when entering practice
+  if (name === 'practice') {
+    const bp = document.getElementById('btnPrev');
+    const bn = document.getElementById('btnNext');
+    if (bp) bp.style.display = currentIndex > 0 ? 'flex' : 'none';
+    if (bn) bn.style.display = 'flex';
+    const qActions = document.getElementById('qActions');
+    if (qActions) qActions.style.display = 'flex';
+  }
 }
 
 function renderQuestion() {
@@ -2081,6 +2093,21 @@ function renderQuestion() {
   const q = currentQuestions[currentIndex];
   const total = currentQuestions.length;
 
+  // Ensure buttons are visible by default (reset before rendering)
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  if (btnPrev) btnPrev.style.display = currentIndex > 0 ? 'flex' : 'none';
+  if (btnNext) btnNext.style.display = 'flex';
+
+  try {
+    _renderQuestionBody(q, total);
+  } catch (e) {
+    console.error('renderQuestion error:', e);
+    // Buttons already set to safe visible state above
+  }
+}
+
+function _renderQuestionBody(q, total) {
   document.getElementById('qNum').textContent = `第${currentIndex + 1}题`;
   document.getElementById('qType').textContent = q.subject + ' · ' + (q.libType || '');
   document.getElementById('qProgress').textContent = `${currentIndex + 1}/${total}`;
@@ -2950,7 +2977,7 @@ function showBankOverview() {
   let html = '<h3>📚 当前题库</h3>';
   subKeys.forEach(key => {
     const total = key === 'TX' 
-      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length 
+      ? QUESTION_BANK.TX.length + QUESTION_BANK.JZMD.length + QUESTION_BANK.YCTX.length + QUESTION_BANK.HXTB.length + QUESTION_BANK.XLTX.length 
       : QUESTION_BANK[key].length;
     const done = doneAll.filter(d => d.subject === key).length;
     html += `<div class="card" style="margin-bottom:8px;cursor:pointer;" onclick="closeModal();navigateTo('home');startSubjectPractice('${key}')">
@@ -3502,7 +3529,24 @@ function checkLogin() {
   }
   // ===== END BYPASS =====
 
-  const users = GLS.get('_users', []);
+  // Data repair: sync _users array with _pwd_* keys
+  let users = GLS.get('_users', []);
+  const allKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('_pwd_')) allKeys.push(k.slice(5));
+  }
+  // Add any user with a password but missing from _users
+  let repaired = false;
+  for (const u of allKeys) {
+    if (!users.includes(u)) { users.push(u); repaired = true; }
+  }
+  // Remove users in _users with no password
+  users = users.filter(u => allKeys.includes(u));
+  if (repaired || users.length !== GLS.get('_users', []).length) {
+    GLS.set('_users', users);
+  }
+
   document.getElementById('loginOverlay').style.display = 'flex';
   document.body.style.overflow = 'hidden';
   document.getElementById('loginForm').style.display = 'block';
@@ -3542,27 +3586,33 @@ function updateLoginUI() {
   }
 }
 
+let loginLocked = false;
+
 function handleLogin() {
+  if (loginLocked) return;
+  loginLocked = true;
+  setTimeout(() => { loginLocked = false; }, 800);
+
   const username = document.getElementById('loginUser').value.trim();
   const password = document.getElementById('loginPass').value.trim();
-  if (!username) { showLoginError('请输入用户名'); return; }
-  if (!password) { showLoginError('请输入密码'); return; }
-  if (username.length > 10) { showLoginError('用户名最多10个字符'); return; }
+  if (!username) { showLoginError('请输入用户名'); loginLocked = false; return; }
+  if (!password) { showLoginError('请输入密码'); loginLocked = false; return; }
+  if (username.length > 10) { showLoginError('用户名最多10个字符'); loginLocked = false; return; }
 
   const users = GLS.get('_users', []);
   const pwdKey = '_pwd_' + username;
 
   if (loginMode === 'register') {
-    if (users.includes(username)) { showLoginError('该用户名已存在'); return; }
-    if (GLS.get(pwdKey)) { showLoginError('该用户名已存在'); return; }
+    if (users.includes(username)) { showLoginError('该用户名已存在，请切换到登录'); loginLocked = false; return; }
+    if (GLS.get(pwdKey)) { showLoginError('该用户名已存在，请切换到登录'); loginLocked = false; return; }
     GLS.set(pwdKey, btoa(password));
     users.push(username);
     GLS.set('_users', users);
     doLogin(username);
   } else {
     const stored = GLS.get(pwdKey);
-    if (!stored) { showLoginError('用户不存在'); return; }
-    if (btoa(password) !== stored) { showLoginError('密码错误'); return; }
+    if (!stored) { showLoginError('未找到该用户，请确认用户名或先注册'); loginLocked = false; return; }
+    if (btoa(password) !== stored) { showLoginError('密码错误，请重试'); loginLocked = false; return; }
     doLogin(username);
   }
 }
@@ -3659,7 +3709,7 @@ const EXAM_CONFIGS = {
   TX: {
     name: '练耳（听写）', icon: '👂', totalScore: 100, timeMin: 40,
     types: [
-      { type: 'single', label: '音程听辨', count: 10, scoreEach: 2, poolSubject: 'YCTX', level: 'all' },
+      { type: 'single', label: '音程听辨', count: 10, scoreEach: 2, poolSubject: ['YCTX','TX'], level: 'all' },
       { type: 'single', label: '和弦听辨', count: 5, scoreEach: 4, poolSubject: 'HXTB', level: 'all' },
       { type: 'dict_rhythm', label: '节奏听写', count: 2, scoreEach: 15, poolSubject: 'JZMD', level: 'all' },
       { type: 'dict_melody', label: '旋律听写', count: 2, scoreEach: 15, poolSubject: 'XLTX', level: 'L3' },
@@ -3774,7 +3824,12 @@ function startExam(subject) {
   let questions = [];
   let qIndex = 0;
   for (const typeCfg of cfg.types) {
-    let pool = QUESTION_BANK[typeCfg.poolSubject] || [];
+    // poolSubject can be string or array
+    const subjectKeys = Array.isArray(typeCfg.poolSubject) ? typeCfg.poolSubject : [typeCfg.poolSubject];
+    let pool = [];
+    for (const sk of subjectKeys) {
+      pool = pool.concat(QUESTION_BANK[sk] || []);
+    }
     if (typeCfg.level !== 'all') {
       pool = pool.filter(q => q.level === typeCfg.level);
     }
@@ -3790,7 +3845,7 @@ function startExam(subject) {
         examIdx: qIndex++,
         // For judge type: convert single choice questions to T/F
         _origSubject: q.subject,
-        subject: typeCfg.poolSubject,
+        subject: subjectKeys[0],
       });
     }
   }
