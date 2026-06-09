@@ -532,9 +532,13 @@ if ('serviceWorker' in navigator) {
     <div class="exam-progress-bar"><div class="fill" id="examProgressBar" style="width:0%"></div></div>
   </div>
   <div class="exam-body" id="examBody"></div>
-  <div class="exam-bottom">
+  <div class="exam-bottom" style="z-index:101;">
     <div class="exam-answer-sheet" id="examAnswerSheet"></div>
-    <button class="btn btn-danger btn-lg" style="width:100%;" onclick="submitExam()">交卷</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-outline" id="examBtnPrev" onclick="examPrevQuestion()" style="flex:1;padding:12px;font-size:15px;font-weight:700;">← 上一题</button>
+      <button class="btn btn-primary" id="examBtnNext" onclick="examNextQuestion()" style="flex:1;padding:12px;font-size:15px;font-weight:700;">下一题 ▶</button>
+    </div>
+    <button class="btn btn-danger btn-lg" style="width:100%;margin-top:6px;" onclick="submitExam()">交卷</button>
   </div>
 </div>
 
@@ -3828,6 +3832,7 @@ function beginExam(subject, questions) {
   currentPage = 'exam-taking';
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-exam-taking').classList.add('active');
+  document.querySelector('.exam-bottom').style.display = 'block';
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   window.scrollTo(0, 0);
 
@@ -3982,6 +3987,22 @@ function forceExitExam() {
   navigateTo('exam');
 }
 
+function examPrevQuestion() {
+  const blocks = document.querySelectorAll('#examBody .q-block');
+  if (blocks.length === 0) return;
+  let cur = 0;
+  blocks.forEach((b, i) => { const r = b.getBoundingClientRect(); if (r.top < innerHeight * 0.5 && r.bottom > 0) cur = i; });
+  blocks[Math.max(0, cur - 1)].scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function examNextQuestion() {
+  const blocks = document.querySelectorAll('#examBody .q-block');
+  if (blocks.length === 0) return;
+  let cur = 0;
+  blocks.forEach((b, i) => { const r = b.getBoundingClientRect(); if (r.top < innerHeight * 0.5 && r.bottom > 0) cur = i; });
+  blocks[Math.min(blocks.length - 1, cur + 1)].scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function submitExam() {
   if (examState.timerInterval) clearInterval(examState.timerInterval);
   examState.active = false;
@@ -4076,6 +4097,7 @@ function reviewExam() {
 
   document.getElementById('examTitle').textContent = '📋 查看解析';
   document.getElementById('examTimer').textContent = '已交卷';
+  document.querySelector('.exam-bottom').style.display = 'none';
 
   // Re-render with correct answers highlighted
   const body = document.getElementById('examBody');
